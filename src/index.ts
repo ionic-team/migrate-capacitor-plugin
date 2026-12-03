@@ -214,8 +214,8 @@ export const run = async (): Promise<void> => {
 
   updateIfOlder(pluginJSON, '@capacitor/docgen', docgenVersion);
 
-  if (pluginJSON.version?.startsWith('7.')) {
-    pluginJSON.version = '8.0.0';
+  if (pluginJSON.version?.startsWith('8.')) {
+    pluginJSON.version = '9.0.0';
   }
 
   await writeJSON(packageJson, pluginJSON, { spaces: 2 });
