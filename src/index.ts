@@ -12,6 +12,7 @@ import { join, resolve } from 'path';
 import { rimraf } from 'rimraf';
 import { coerce, gte, lt, valid } from 'semver';
 
+import c from './colors';
 import {
   diffBlockedKeys,
   findInstallScriptKeys,
@@ -346,30 +347,44 @@ export const run = async (): Promise<void> => {
       const outdatedGradle = gte(gradleVersion, gradleWrapperVersion);
 
       if (!installFailed && outdatedGradle) {
-        await updateFile(
-          gradleWrapperPath,
-          'services.gradle.org/distributions/gradle-',
-          '.zip',
-          `${gradleVersion}-all`,
-        );
+        try {
+          await updateFile(
+            gradleWrapperPath,
+            'services.gradle.org/distributions/gradle-',
+            '.zip',
+            `${gradleVersion}-all`,
+          );
 
-        await runCommand(
-          './gradlew',
-          ['wrapper', '--distribution-type', 'all', '--gradle-version', gradleVersion, '--warning-mode', 'all'],
-          {
-            ...opts,
-            cwd: androidDir,
-          },
-        );
-        // run twice as first run only updates the properties file
-        await runCommand(
-          './gradlew',
-          ['wrapper', '--distribution-type', 'all', '--gradle-version', gradleVersion, '--warning-mode', 'all'],
-          {
-            ...opts,
-            cwd: androidDir,
-          },
-        );
+          await runCommand(
+            './gradlew',
+            ['wrapper', '--distribution-type', 'all', '--gradle-version', gradleVersion, '--warning-mode', 'all'],
+            {
+              ...opts,
+              cwd: androidDir,
+            },
+          );
+          // run twice as first run only updates the properties file
+          await runCommand(
+            './gradlew',
+            ['wrapper', '--distribution-type', 'all', '--gradle-version', gradleVersion, '--warning-mode', 'all'],
+            {
+              ...opts,
+              cwd: androidDir,
+            },
+          );
+        } catch (e: any) {
+          if (e.includes('EACCES')) {
+            logger.error(
+              `gradlew file does not have executable permissions. This can happen if the Android platform was added on a Windows machine. Please run ${c.input(
+                `chmod +x ./${androidDir}/gradlew`,
+              )} and ${c.input(
+                `cd ${androidDir} && ./gradlew wrapper --distribution-type all --gradle-version ${gradleVersion} --warning-mode all`,
+              )} to update the files manually`,
+            );
+          } else {
+            logger.error(`gradle wrapper files were not updated\n${e}`);
+          }
+        }
       } else {
         logger.warn('Skipped upgrading gradle wrapper files');
       }
