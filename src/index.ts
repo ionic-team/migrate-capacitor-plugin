@@ -347,14 +347,13 @@ export const run = async (): Promise<void> => {
       const outdatedGradle = gte(gradleVersion, gradleWrapperVersion);
 
       if (!installFailed && outdatedGradle) {
+        await updateFile(
+          gradleWrapperPath,
+          'services.gradle.org/distributions/gradle-',
+          '.zip',
+          `${gradleVersion}-all`,
+        );
         try {
-          await updateFile(
-            gradleWrapperPath,
-            'services.gradle.org/distributions/gradle-',
-            '.zip',
-            `${gradleVersion}-all`,
-          );
-
           await runCommand(
             './gradlew',
             ['wrapper', '--distribution-type', 'all', '--gradle-version', gradleVersion, '--warning-mode', 'all'],
