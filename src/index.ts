@@ -656,7 +656,7 @@ function updateDeprecatedPropertySyntax(gradleFile: string): string {
 }
 
 function updateKotlinOptions(gradleFile: string): string {
-  const kotlinOptionsRegex = /kotlinOptions\s*\{\s*jvmTarget\s*=\s*['"](\d+\.?\d*)['"][\s\S]*?\}/;
+  const kotlinOptionsRegex = /kotlinOptions\s*\{\s*jvmTarget\s*=\s*(?:['"](\d+\.?\d*)['"]|JavaVersion\.VERSION_(\d+(?:_\d+)?))/;
   const match = kotlinOptionsRegex.exec(gradleFile);
 
   if (!match) {
