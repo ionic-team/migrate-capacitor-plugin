@@ -515,6 +515,10 @@ function removeAGPMigrationProperties(txt: string): string {
 
 function updatePodspec(dir: string, pluginJSON: any) {
   const podspecFile = pluginJSON.files.find((file: string) => file.includes('.podspec'));
+  if (!podspecFile) {
+    logger.warn(`Unable to find .podspec file.`);
+    return false;
+  }
   let txt = readFile(join(dir, podspecFile));
   if (!txt) {
     return false;
